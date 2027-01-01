@@ -1,3 +1,4 @@
+import Stepper from "@/components/stepper";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase-admin";
@@ -19,9 +20,9 @@ function Fields({ o, subject }: { o?: Opt; subject?: string }) {
       <label className="block">Title<input name="title" required maxLength={120} defaultValue={o?.title} className={box} /></label>
       <label className="block">Description (optional)<textarea name="description" maxLength={500} rows={2} defaultValue={o?.description} className={box} /></label>
       <div className="grid grid-cols-3 gap-2">
-        <label>Sheets<input type="number" name="sheets" min={1} max={5000} required defaultValue={o?.sheets} className={box} /></label>
+        <div>Sheets<Stepper name="sheets" max={5000} defaultValue={o?.sheets ?? 1} /></div>
         <label>Price per copy ₹<input type="number" name="price" min={0} step="0.01" placeholder="auto" defaultValue={o ? Number(o.unit_price) : undefined} className={box} /></label>
-        <label>Default copies<input type="number" name="default_copies" min={1} max={100} required defaultValue={o?.default_copies ?? 1} className={box} /></label>
+        <div>Default copies<Stepper name="default_copies" max={100} defaultValue={o?.default_copies ?? 1} /></div>
       </div>
     </>
   );

@@ -12,11 +12,25 @@ export default function MenuDrawer({ title, items, footer }: { title: string; it
   const isActive = (href: string) =>
     href === "/" || href === "/admin" ? path === href : path === href || path.startsWith(href + "/");
 
+  const current = items.find(i => isActive(i.href))?.label ?? title;
+
   return (
     <>
-      <header className="sticky top-0 z-30 flex items-center gap-3 bg-violet-900 px-4 py-3 text-white shadow">
+      <header className="sticky top-0 z-30 flex lg:hidden items-center gap-3 bg-violet-900 px-4 py-3 text-white shadow">
         <button aria-label="Open menu" onClick={() => setOpen(true)} className="rounded-lg px-2 py-1 text-2xl hover:bg-white/10">☰</button>
-        <strong className="text-lg">{title}</strong>
+        <strong className="text-lg">{current}</strong>
+      </header>
+
+      {/* Desktop: all tabs in a top bar */}
+      <header className="sticky top-0 z-30 hidden bg-violet-900 text-white shadow lg:block">
+        <p className="pt-3 text-center text-xl font-bold">{title}</p>
+        <nav className="flex flex-wrap items-center justify-center gap-1 px-4 py-2">
+          {items.map(i => (
+            <Link key={i.href} href={i.href} aria-current={isActive(i.href) ? "page" : undefined}
+              className={`rounded-lg px-3 py-2 text-sm font-semibold ${isActive(i.href) ? "bg-white text-violet-900" : "hover:bg-white/10"}`}>{i.label}</Link>
+          ))}
+          {footer && <div className="ml-4 flex items-center gap-4 rounded-lg bg-white px-3 py-1 text-violet-900 [&>div]:flex [&>div]:items-center [&>div]:gap-4 [&>div]:space-y-0">{footer}</div>}
+        </nav>
       </header>
 
       {open && (

@@ -1,4 +1,6 @@
 "use client";
+import { SPIRAL_PRICE } from "@/lib/spiral";
+import Stepper from "@/components/stepper";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
@@ -32,6 +34,7 @@ export default function OrderForm({ rate, me, upi, customRate, pickIds }: { rate
   const [reading, setReading] = useState(false);
   const [chosen, setChosen] = useState<Record<string, number>>({});
   const [pay, setPay] = useState("cash");
+  const [spiral, setSpiral] = useState(0);
   const [qr, setQr] = useState("");
   const [saved, setSaved] = useState<Saved[]>([]);
   const [savedPick, setSavedPick] = useState<string[]>([]);
@@ -54,7 +57,7 @@ export default function OrderForm({ rate, me, upi, customRate, pickIds }: { rate
       setOptions(res.ok ? d.options : []);
       // Options chosen on the dashboard start ticked.
       if (res.ok && pickIds?.length)
-        setChosen(Object.fromEntries(d.options.filter((x: ClassOption) => pickIds.includes(x.id)).map((x: ClassOption) => [x.id, x.default_copies])));
+        setChosen(Object.fromEntries(d.options.filter((x: ClassOption) => pickIds.includes(x.id)).map((x: ClassOption) => [x.id, 1])));
     }, 400);
     return () => clearTimeout(t);
   }, [cls]);
@@ -73,7 +76,7 @@ export default function OrderForm({ rate, me, upi, customRate, pickIds }: { rate
   // Typed sheets count only for written instructions, or when no class print is chosen.
   const written = desc.trim().length > 0 || picks.length === 0;
   const orderSheets = pageList.length ? toSheets(pageList, duplex) : written ? sheets || 0 : 0;
-  const total = money(orderSheets * copies * rate + optionTotal);
+  const total = money(orderSheets * copies * rate + optionTotal + (spiral || 0) * SPIRAL_PRICE);
   const groups = options.reduce<Record<string, ClassOption[]>>((g, o) => {
     (g[o.subject] ??= []).push(o);
     return g;
@@ -89,7 +92,7 @@ export default function OrderForm({ rate, me, upi, customRate, pickIds }: { rate
   function toggle(o: ClassOption) {
     setChosen(c => {
       const next = { ...c };
-      if (o.id in next) delete next[o.id]; else next[o.id] = o.default_copies;
+      if (o.id in next) delete next[o.id]; else next[o.id] = 1;
       return next;
     });
   }
@@ -140,7 +143,7 @@ export default function OrderForm({ rate, me, upi, customRate, pickIds }: { rate
         method: "POST",
         signal: ctrl.signal,
         body: JSON.stringify({
-          ...Object.fromEntries(f), description: desc, duplex, copies, sheets, files, savedIds: savedPick,
+          ...Object.fromEntries(f), description: desc, duplex, copies, sheets, spiral, files, savedIds: savedPick,
           options: picks.map(id => ({ id, copies: chosen[id] })),
         }),
       });
@@ -188,11 +191,9 @@ export default function OrderForm({ rate, me, upi, customRate, pickIds }: { rate
                     </span>
                   </label>
                   {o.id in chosen && (
-                    <label className="mt-2 flex items-center gap-2 text-sm">Copies
-                      <input type="number" min={1} max={100} value={chosen[o.id] || ""}
-                        onChange={e => setOptCopies(o.id, +e.target.value)}
-                        className="w-20 rounded border border-slate-300 p-1" />
-                    </label>
+                    <div className="mt-2 flex items-center gap-2 text-sm">Copies
+                      <Stepper max={100} value={chosen[o.id]} onChange={n => setOptCopies(o.id, n)} />
+                    </div>
                   )}
                 </div>
               ))}
@@ -233,11 +234,14 @@ export default function OrderForm({ rate, me, upi, customRate, pickIds }: { rate
           required={!picked.length && !picks.length && !savedPick.length} className={box} /></label>
 
       {!picked.length && !savedPick.length && (
-        <label className="block text-sm">Sheets per copy
-          <input type="number" min={1} max={5000} required={!picks.length} value={sheets || ""} onChange={e => setSheets(+e.target.value)} className={box} /></label>
+        <div className="block text-sm">Sheets per copy
+          <Stepper max={5000} value={sheets} onChange={setSheets} /></div>
       )}
-      <label className="block text-sm">Copies (of your files and written print)
-        <input type="number" min={1} max={100} required value={copies || ""} onChange={e => setCopies(+e.target.value)} className={box} /></label>
+      <div className="block text-sm">Copies (of your files and written print)
+        <Stepper max={100} value={copies} onChange={setCopies} /></div>
+
+      <div className="text-sm">Spiral binding (number of books, ₹{SPIRAL_PRICE} each)
+        <Stepper min={0} max={100} value={spiral} onChange={setSpiral} /></div>
 
       <label className="block">How will you pay?
         <select name="payment" value={pay} onChange={e => setPay(e.target.value)} className={box}><option value="cash">Cash</option><option value="upi">UPI</option></select></label>
@@ -254,6 +258,7 @@ export default function OrderForm({ rate, me, upi, customRate, pickIds }: { rate
           <div key={id} className="text-sm">{byId[id].title} × {chosen[id]} = ₹{money(unitPrice(byId[id]) * chosen[id]).toFixed(2)}</div>
         ))}
         {orderSheets > 0 && <div className="text-sm">{orderSheets} sheets × {copies} copies × ₹{rate}</div>}
+        {spiral > 0 && <div className="text-sm">Spiral binding {spiral} × ₹{SPIRAL_PRICE}</div>}
         <div className="text-3xl font-bold">₹{total}</div>
         <p className="text-sm">Estimate. The shop may confirm a different final price.</p>
       </div>

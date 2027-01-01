@@ -37,11 +37,7 @@ export default async function Orders({ searchParams }: {
   return (
     <>
       <h1 className="mb-4 text-2xl font-bold text-violet-900">All Orders</h1>
-      <form action="/api/admin/report" method="get" className="mb-5 flex flex-wrap items-end gap-3 rounded-xl border border-violet-100 p-4 shadow-sm">
-        <label className="text-sm">Excel report for date
-          <input type="date" name="date" required defaultValue={new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Kolkata" })} className={box} /></label>
-        <button className="rounded-lg bg-violet-700 px-4 py-2 font-semibold text-white">Download Excel</button>
-      </form>
+      <a href="/admin/files" className="mb-5 inline-block rounded-lg border border-violet-700 px-4 py-2 font-semibold text-violet-700">View all files</a>
 
       {sp.deleted && <p className="mb-3 text-green-700">Order deleted.</p>}
       {sp.updated && <p className="mb-3 text-green-700">Updated {sp.updated} order{sp.updated === "1" ? "" : "s"} to {sp.to === "completed" ? "printed" : sp.to}.</p>}

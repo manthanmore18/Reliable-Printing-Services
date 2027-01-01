@@ -38,11 +38,11 @@ export default async function Account({ searchParams }: {
         <div className="space-y-5">
           <section className="space-y-2 rounded-xl border border-violet-100 p-5 shadow-sm">
             <h2 className="font-semibold text-violet-900">Your details</h2>
-            <dl className="grid grid-cols-3 gap-y-2 text-sm">
-              <dt className="text-slate-500">Name</dt><dd className="col-span-2">{details?.full_name}</dd>
-              <dt className="text-slate-500">Class</dt><dd className="col-span-2">{details?.class_name}</dd>
-              <dt className="text-slate-500">Roll number</dt><dd className="col-span-2">{details?.roll_number}</dd>
-              <dt className="text-slate-500">Email</dt><dd className="col-span-2">{details?.email}</dd>
+            <dl className="grid grid-cols-[7rem_1fr] gap-y-2 text-sm">
+              <dt className="text-slate-500">Name</dt><dd className="break-all">{details?.full_name}</dd>
+              <dt className="text-slate-500">Class</dt><dd className="break-all">{details?.class_name}</dd>
+              <dt className="text-slate-500">Roll number</dt><dd className="break-all">{details?.roll_number}</dd>
+              <dt className="text-slate-500">Email</dt><dd className="break-all">{details?.email}</dd>
             </dl>
             <p className="text-xs text-slate-500">To correct your name, class or roll number, ask the shop.</p>
           </section>

@@ -1,3 +1,5 @@
+import Stepper from "@/components/stepper";
+import { setSpiral } from "./spiral-actions";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
@@ -104,6 +106,10 @@ export default async function OrderDetail({ params, searchParams }: {
           <p className="mt-3 text-sm">
             Copies: {order.copies} · Sheets per copy: {order.sheets} · Total physical sheets: {sheetTotal}
           </p>
+          <form action={setSpiral.bind(null, order.id)} className="text-sm">Spiral bindings (₹25 each)
+            <Stepper name="spiral" min={0} max={100} defaultValue={order.spiral_count ?? 0} />
+            <button className="mt-2 rounded-lg bg-violet-700 px-3 py-2 text-white">Save binding</button>
+          </form>
           <p className="text-sm">Student prefers: {order.payment_preference}</p>
         </section>
 

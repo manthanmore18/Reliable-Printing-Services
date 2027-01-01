@@ -11,6 +11,7 @@ export default function StudentShell({ loggedIn, children }: { loggedIn: boolean
     { href: "/new-order", label: "Place an order", icon: "＋" },
     { href: "/account", label: loggedIn ? "My account" : "Login / Register", icon: "👤" },
     { href: "/my-orders", label: "My orders", icon: "🧾" },
+    { href: "/feedback", label: "Feedback", icon: "💬" },
   ];
   return (
     <div className="min-h-screen bg-white text-slate-900">

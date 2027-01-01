@@ -1,3 +1,4 @@
+import { SPIRAL_PRICE } from "@/lib/spiral";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { getShop } from "@/lib/shop";
 import { countPages, toSheets, MAX_FILES } from "@/lib/files";
@@ -132,11 +133,13 @@ async function handle(req: Request) {
   }
   const optionTotal = money(optionRows.reduce((s, o) => s + Number(o.unit_price) * o.copies, 0));
 
-  const estimate = money(extra * copies * rate + optionTotal);
+  const spiral = Number(b.spiral) || 0;
+  if (!Number.isInteger(spiral) || spiral < 0 || spiral > 100) return fail("Spiral bindings must be 0 to 100.");
+  const estimate = money(extra * copies * rate + optionTotal + spiral * SPIRAL_PRICE);
 
   const order = await db.from("orders").insert({
     student_id: studentId, description, copies, sheets: extra, rate,
-    estimated_price: estimate, duplex: false, payment_preference: b.payment,
+    estimated_price: estimate, duplex: false, spiral_count: spiral, payment_preference: b.payment,
   }).select("id, public_code").single();
   if (order.error) return fail("Could not save your order. Try again.", 500);
 

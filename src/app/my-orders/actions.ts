@@ -1,4 +1,5 @@
 "use server";
+import { SPIRAL_PRICE } from "@/lib/spiral";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { currentUser } from "@/lib/student";
@@ -67,7 +68,8 @@ export async function saveMyOrder(f: FormData) {
   }
   const estimate = money(
     sheets * copies * Number(order.rate) +
-    lines.reduce((t, l) => t + Number(l.unit_price_snapshot) * (optCopies.get(l.id) ?? 1), 0),
+    lines.reduce((t, l) => t + Number(l.unit_price_snapshot) * (optCopies.get(l.id) ?? 1), 0) +
+    Number(order.spiral_count ?? 0) * SPIRAL_PRICE,
   );
 
   const { error } = await db.from("orders").update({

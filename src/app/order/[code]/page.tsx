@@ -51,6 +51,9 @@ export default async function Order({ params }: { params: Promise<{ code: string
         <div className="mt-6 rounded-xl border border-violet-100 p-4 text-center shadow-sm">
           <p className="font-semibold">Pay ₹{due} with UPI</p>
           <img src={qr} alt={`UPI QR code to pay ₹${due}`} width={260} height={260} className="mx-auto my-3" />
+          <a href={upiLink(settings!.upi_id, settings!.upi_name ?? "Print Shop", due, data.public_code)}
+            className="my-3 block rounded-lg bg-violet-700 p-3 font-semibold text-white">Pay ₹{due} with your UPI app</a>
+          <p className="text-xs text-slate-500">The button works on phones. On a computer, scan the QR code.</p>
           <p className="text-sm text-slate-600">Scan with any UPI app. The amount and the order ID are filled in for you.</p>
           <p className="mt-2 text-xs text-slate-500">Payments are confirmed by the shop, so it may take a while to show as paid.</p>
         </div>

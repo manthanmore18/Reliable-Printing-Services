@@ -1,3 +1,4 @@
+import Stepper from "@/components/stepper";
 import { notFound, redirect } from "next/navigation";
 import { currentUser } from "@/lib/student";
 import { supabaseAdmin } from "@/lib/supabase-admin";
@@ -31,11 +32,11 @@ export default async function EditOrder({ params }: { params: Promise<{ id: stri
             Your uploaded files can&apos;t be changed here. To change files, delete this order and place a new one.
           </p>
         ) : (
-          <label className="block">Sheets per copy
-            <input type="number" name="sheets" min={0} max={5000} defaultValue={order.sheets} className={box} /></label>
+          <div className="block">Sheets per copy
+            <Stepper name="sheets" min={0} max={5000} defaultValue={order.sheets} /></div>
         )}
-        <label className="block">Copies
-          <input type="number" name="copies" min={1} max={100} required defaultValue={order.copies} className={box} /></label>
+        <div className="block">Copies
+          <Stepper name="copies" max={100} defaultValue={order.copies} /></div>
         {(lines ?? []).length > 0 && (
           <fieldset className="space-y-3">
             <legend className="font-semibold">Class prints (copies)</legend>
